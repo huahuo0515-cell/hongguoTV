@@ -3964,7 +3964,6 @@ class MainActivity : Activity() {
 
     private fun lowerSoftwareVideoQuality(p: ExoPlayer) {
         if (player !== p || !p.isPlaying) return
-        if (builtinDecoderSelected(library.videoDecoderMode)) return
         val id = p.currentMediaItem?.mediaId ?: return
         val ticket = generation
         main.post {

@@ -242,7 +242,7 @@ internal class PublicFeedBackend(
     }
 
     override fun lowerSoftwareQuality(clip: TrialClip): Boolean =
-        !builtinDecoderSelected(decoderMode(clip.episodeId)) && autoQualityDowngrade && qualityRecovery.reduce(clip.episodeId, clip.rendition?.quality ?: 0, clip.track, clip.tiers) {
+        autoQualityDowngrade && qualityRecovery.reduce(clip.episodeId, clip.rendition?.quality ?: 0, clip.track, clip.tiers) {
             safety.accepts(it) && CodecCapabilities.supports(it, "${clip.episodeId}/${decoderMode(clip.episodeId).name}")
         }
 
