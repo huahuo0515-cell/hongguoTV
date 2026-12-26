@@ -62,9 +62,9 @@ android {
     }
     buildTypes {
         getByName("debug") {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug.20261114"
-            manifestPlaceholders["appLabel"] = "hongguoTV"
+            applicationIdSuffix = ".builtin"
+            versionNameSuffix = "-builtin"
+            manifestPlaceholders["appLabel"] = "红果TV内置版"
         }
         getByName("release") {
             signingConfig = signingConfigs.getByName("delivery")

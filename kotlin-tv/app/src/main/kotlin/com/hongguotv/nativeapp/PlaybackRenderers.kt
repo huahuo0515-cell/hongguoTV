@@ -4,6 +4,7 @@ package com.hongguotv.nativeapp
 import android.content.Context
 import android.os.Build
 import android.os.Handler
+import com.hongguotv.builtin.BuiltinVideoRenderer
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
@@ -135,6 +136,16 @@ private class PlaybackRenderers(
         allowedVideoJoiningTimeMs: Long,
         out: ArrayList<Renderer>,
     ) {
+        if (BuildConfig.LEGACY_AUDIO && videoDecoderMode() == VideoDecoderMode.BUILTIN_FFMPEG) {
+            out += BuiltinVideoRenderer(
+                enabled = { videoDecoderMode() == VideoDecoderMode.BUILTIN_FFMPEG },
+                allowedJoiningTimeMs = allowedVideoJoiningTimeMs,
+                eventHandler = eventHandler,
+                eventListener = eventListener,
+                maxDroppedFramesToNotify = MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY,
+            )
+            return
+        }
         // Media3 uses this selector for both track capabilities and codec initialization.
         val videoSelector = MediaCodecSelector { mimeType, secure, tunneling ->
             val candidates = mediaCodecSelector.getDecoderInfos(mimeType, secure, tunneling)

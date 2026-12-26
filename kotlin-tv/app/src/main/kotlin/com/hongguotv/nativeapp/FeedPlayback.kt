@@ -231,7 +231,7 @@ internal class PublicFeedBackend(
             repository,
             id,
             if (autoQualityDowngrade) qualityRecovery.maximum(id, safety.maxQuality(quality, mode == VideoDecoderMode.SOFTWARE_ONLY)) else quality,
-            { !autoQualityDowngrade || safety.accepts(it) && CodecCapabilities.supports(it, failureScope) },
+            { builtinDecoderSelected(mode) || !autoQualityDowngrade || safety.accepts(it) && CodecCapabilities.supports(it, failureScope) },
             recentSources,
             initialBytes = 32 * 1024,
             speculative = speculative,
@@ -242,7 +242,7 @@ internal class PublicFeedBackend(
     }
 
     override fun lowerSoftwareQuality(clip: TrialClip): Boolean =
-        autoQualityDowngrade && qualityRecovery.reduce(clip.episodeId, clip.rendition?.quality ?: 0, clip.track, clip.tiers) {
+        !builtinDecoderSelected(decoderMode(clip.episodeId)) && autoQualityDowngrade && qualityRecovery.reduce(clip.episodeId, clip.rendition?.quality ?: 0, clip.track, clip.tiers) {
             safety.accepts(it) && CodecCapabilities.supports(it, "${clip.episodeId}/${decoderMode(clip.episodeId).name}")
         }
 

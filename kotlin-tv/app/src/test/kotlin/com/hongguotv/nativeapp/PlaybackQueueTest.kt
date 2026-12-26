@@ -936,7 +936,7 @@ class PlaybackQueueTest {
         }
         val titles = labels(dialog.window!!.decorView)
         val decoder = dialog.window!!.decorView.findViewWithTag<View>("choice-1")
-        assertEquals("解码方式 硬解优先（自动回退）", decoder.contentDescription)
+        assertEquals("解码方式 内置解码器（修复偏色）", decoder.contentDescription)
         assertTrue(titles.contains("自动降低清晰度 开启"))
         assertTrue(titles.any { it.startsWith("画面旋转") })
         assertTrue(titles.any { it.startsWith("常驻播放进度") })

@@ -3353,7 +3353,7 @@ class MainActivity : Activity() {
                             repository,
                             requestedId,
                             maxQuality,
-                            { !library.autoQualityDowngrade || playbackSafety.accepts(it) && CodecCapabilities.supports(it, failureScope) },
+                            { builtinDecoderSelected(selectedDecoderMode) || !library.autoQualityDowngrade || playbackSafety.accepts(it) && CodecCapabilities.supports(it, failureScope) },
                             recentPlaybackSources,
                             metadataAhead = data.episodes.drop(selectedIndex + 1).take(2),
                             allowQualityFallback = library.autoQualityDowngrade,
@@ -3641,7 +3641,7 @@ class MainActivity : Activity() {
                                     repository,
                                     id,
                                     quality,
-                                    { !library.autoQualityDowngrade || playbackSafety.accepts(it) && CodecCapabilities.supports(it, failureScope) },
+                                    { builtinDecoderSelected(selectedDecoderMode) || !library.autoQualityDowngrade || playbackSafety.accepts(it) && CodecCapabilities.supports(it, failureScope) },
                                     recentPlaybackSources,
                                     initialBytes = 32 * 1024,
                                     metadataAhead = metadataAhead,
@@ -3964,6 +3964,7 @@ class MainActivity : Activity() {
 
     private fun lowerSoftwareVideoQuality(p: ExoPlayer) {
         if (player !== p || !p.isPlaying) return
+        if (builtinDecoderSelected(library.videoDecoderMode)) return
         val id = p.currentMediaItem?.mediaId ?: return
         val ticket = generation
         main.post {

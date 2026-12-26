@@ -311,9 +311,9 @@ class TvUsabilityTest {
             automaticQuality.performClick()
             assertFalse(library.autoQualityDowngrade)
             assertEquals("自动降低清晰度，关闭，按确定切换", automaticQuality.contentDescription)
-            val decoding = rows.single { it.text == "解码方式  ·  硬解优先（自动回退）" }
+            val decoding = rows.single { it.text == "解码方式  ·  内置解码器（修复偏色）" }
             assertTrue(decoding.isFocusable)
-            assertEquals(VideoDecoderMode.AUTOMATIC, library.videoDecoderMode)
+            assertEquals(VideoDecoderMode.BUILTIN_FFMPEG, library.videoDecoderMode)
             decoding.performClick()
             ShadowDialog.getLatestDialog().window!!.decorView.findViewWithTag<View>("choice-2").performClick()
             assertEquals(VideoDecoderMode.SOFTWARE_ONLY, library.videoDecoderMode)

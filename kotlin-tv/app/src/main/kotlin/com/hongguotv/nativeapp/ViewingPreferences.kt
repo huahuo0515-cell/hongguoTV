@@ -7,6 +7,7 @@ internal enum class VideoDecoderMode(val label: String) {
     AUTOMATIC("硬解优先（自动回退）"),
     COMPATIBLE_HARDWARE("尝试兼容硬解（HEVC）"),
     SOFTWARE_ONLY("强制软件解码"),
+    BUILTIN_FFMPEG("内置解码器（修复偏色）"),
 }
 
 /** Local viewing preferences; unknown persisted values fall back to safe defaults. */
@@ -15,7 +16,7 @@ internal data class ViewingPreferences(
     val homeAutoplay: Boolean = true,
     val clockMode: Int = 1,
     val seasonAutoplay: Boolean = false,
-    val videoDecoderMode: VideoDecoderMode = VideoDecoderMode.AUTOMATIC,
+    val videoDecoderMode: VideoDecoderMode = VideoDecoderMode.BUILTIN_FFMPEG,
     val autoQualityDowngrade: Boolean = true,
     val portraitPlayback: Boolean = false,
     val playbackRoute: PlaybackRouteTag = PlaybackRouteTag.AUTO,
@@ -28,7 +29,7 @@ internal data class ViewingPreferences(
             fun number(key: String, range: IntRange, fallback: Int) =
                 (values[key] as? Int)?.takeIf { it in range } ?: fallback
             val oldDecoderMode = if (values["forceSoftwareDecoding"] == true) VideoDecoderMode.SOFTWARE_ONLY
-                else VideoDecoderMode.AUTOMATIC
+                else VideoDecoderMode.BUILTIN_FFMPEG
             val decoderMode = VideoDecoderMode.entries.firstOrNull { it.name == values["videoDecoderMode"] }
             val route = PlaybackRouteTag.entries.firstOrNull { it.name == values["playbackRouteTag"] }
                 ?: PlaybackRouteTag.AUTO

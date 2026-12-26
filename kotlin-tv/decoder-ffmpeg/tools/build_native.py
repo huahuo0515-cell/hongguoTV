@@ -58,7 +58,8 @@ def build(ndk, abis):
         with tarfile.open(archive) as tar:
             tar.extractall(archive.parent, filter='data')
     jni = MODULE / 'src/main/jni/ffmpeg_jni.cc'
-    stamp = hashlib.sha256(Path(__file__).read_bytes() + jni.read_bytes() + SHA256.encode() + NDK_VERSION.encode()).hexdigest()
+    builtin_jni = MODULE / 'src/main/jni/builtin_ffmpeg_jni.cc'
+    stamp = hashlib.sha256(Path(__file__).read_bytes() + jni.read_bytes() + builtin_jni.read_bytes() + SHA256.encode() + NDK_VERSION.encode()).hexdigest()
     for abi in abis:
         arch, cpu, triple = ABIS[abi]
         output = MODULE / 'build/native-libs' / abi / 'libffmpegJNI.so'
@@ -78,9 +79,10 @@ def build(ndk, abis):
                 f'--ranlib={tools / "llvm-ranlib"}', f'--strip={tools / "llvm-strip"}',
                 '--enable-cross-compile', '--enable-pic', '--enable-static', '--disable-shared',
                 '--disable-doc', '--disable-programs', '--disable-everything', '--disable-network',
-                '--disable-avdevice', '--disable-avformat', '--disable-swscale', '--disable-postproc',
+                '--disable-avdevice', '--disable-avformat', '--disable-postproc',
                 '--disable-avfilter', '--disable-symver', '--disable-autodetect', '--enable-swresample',
-                '--enable-decoder=aac']
+                '--enable-decoder=aac', '--enable-decoder=h264', '--enable-decoder=hevc',
+                '--enable-parser=h264', '--enable-parser=hevc', '--enable-swscale']
         if abi.startswith('x86'):
             args.append('--disable-asm')
         subprocess.run(args, cwd=work, check=True)
@@ -92,6 +94,13 @@ def build(ndk, abis):
                         '-Wl,--end-group', '-llog', '-landroid', '-lm', '-Wl,-Bsymbolic',
                         '-Wl,-z,max-page-size=16384', '-static-libstdc++', '-o', str(output)], cwd=work, check=True)
         subprocess.run([str(tools / 'llvm-strip'), str(output)], check=True)
+        builtin_output = MODULE / 'build/native-libs' / abi / 'libbuiltinffmpeg.so'
+        subprocess.run([str(cxx), '-shared', '-fPIC', '-std=c++11', '-O2', '-idirafter', str(source),
+                        '-iquote', '.', str(builtin_jni), '-Wl,--start-group',
+                        'libswscale/libswscale.a', 'libswresample/libswresample.a', 'libavcodec/libavcodec.a', 'libavutil/libavutil.a',
+                        '-Wl,--end-group', '-llog', '-landroid', '-lm', '-Wl,-Bsymbolic',
+                        '-Wl,-z,max-page-size=16384', '-static-libstdc++', '-o', str(builtin_output)], cwd=work, check=True)
+        subprocess.run([str(tools / 'llvm-strip'), str(builtin_output)], check=True)
         marker.write_text(stamp)
 
 

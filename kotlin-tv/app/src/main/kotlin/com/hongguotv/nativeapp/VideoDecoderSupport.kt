@@ -58,9 +58,18 @@ internal fun supportsCompatibleHevc(codec: MediaCodecInfo, format: Format, mode:
 
 internal data class VideoDecoderSupport(val playable: Boolean, val softwareOnly: Boolean)
 
+
+@UnstableApi
+internal fun builtinDecoderSelected(mode: VideoDecoderMode): Boolean =
+    BuildConfig.LEGACY_AUDIO && mode == VideoDecoderMode.BUILTIN_FFMPEG
+
+private val BUILTIN_VIDEO_FOURCC = setOf("h264", "avc", "avc1", "avc3", "bytevc1", "hvc1", "hev1", "h265", "hevc")
+
 @UnstableApi
 internal fun videoDecoderSupport(track: VideoTracks.Track, mode: VideoDecoderMode): VideoDecoderSupport =
-    try {
+    if (builtinDecoderSelected(mode)) {
+        VideoDecoderSupport(track.fourcc.lowercase() in BUILTIN_VIDEO_FOURCC, false)
+    } else try {
         val format = track.videoFormat()
         val mime = format.sampleMimeType
         // Existing size probing remains the fallback for containers without a usable HEVC record.
@@ -92,6 +101,7 @@ internal fun acceptsPlaybackTrack(
     failureScope: String,
     automaticQuality: Boolean = true,
 ): Boolean {
+    if (builtinDecoderSelected(mode)) return track == null || videoDecoderSupport(track, mode).playable
     if (track == null) return !automaticQuality || safety.accepts(null, mode == VideoDecoderMode.SOFTWARE_ONLY)
     if (automaticQuality && !CodecCapabilities.supports(track, failureScope)) return false
     val support = videoDecoderSupport(track, mode)

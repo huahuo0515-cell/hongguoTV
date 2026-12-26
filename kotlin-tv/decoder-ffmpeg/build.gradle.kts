@@ -18,6 +18,7 @@ dependencies {
 val buildNativeAudio by tasks.registering(Exec::class) {
     inputs.file("tools/build_native.py")
     inputs.file("src/main/jni/ffmpeg_jni.cc")
+    inputs.file("src/main/jni/builtin_ffmpeg_jni.cc")
     outputs.dir(layout.buildDirectory.dir("native-libs"))
     commandLine("python3", "tools/build_native.py", "--ndk",
         android.sdkDirectory.resolve("ndk/27.1.12297006").absolutePath)

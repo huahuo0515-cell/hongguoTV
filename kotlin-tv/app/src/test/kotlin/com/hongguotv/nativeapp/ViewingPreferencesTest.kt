@@ -6,9 +6,9 @@ import org.junit.Test
 
 class ViewingPreferencesTest {
     @Test fun preservesLegacySoftwareDecodingAndPrefersAnExplicitMode() {
-        assertEquals(VideoDecoderMode.AUTOMATIC, ViewingPreferences.decode(emptyMap<String, Any>()).videoDecoderMode)
+        assertEquals(VideoDecoderMode.BUILTIN_FFMPEG, ViewingPreferences.decode(emptyMap<String, Any>()).videoDecoderMode)
         assertEquals(VideoDecoderMode.SOFTWARE_ONLY, ViewingPreferences.decode(mapOf("forceSoftwareDecoding" to true)).videoDecoderMode)
-        assertEquals(VideoDecoderMode.AUTOMATIC, ViewingPreferences.decode(mapOf("forceSoftwareDecoding" to "true")).videoDecoderMode)
+        assertEquals(VideoDecoderMode.BUILTIN_FFMPEG, ViewingPreferences.decode(mapOf("forceSoftwareDecoding" to "true")).videoDecoderMode)
         for (mode in VideoDecoderMode.entries) {
             val saved = mapOf("videoDecoderMode" to mode.name, "forceSoftwareDecoding" to true)
             assertEquals(mode, ViewingPreferences.decode(saved).videoDecoderMode)
