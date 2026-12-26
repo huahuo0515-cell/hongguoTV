@@ -111,7 +111,7 @@ Java_com_hongguotv_builtin_BuiltinFfmpegBridge_nativeCreate(
         if (len > 0) {
             ctx->codec->extradata = (uint8_t*)av_mallocz(len + AV_INPUT_BUFFER_PADDING_SIZE);
             if (ctx->codec->extradata) {
-                env->GetByteArrayRegion(extraData, 0, len, ctx->codec->extradata);
+                env->GetByteArrayRegion(extraData, 0, len, (jbyte*)ctx->codec->extradata);
                 ctx->codec->extradata_size = len;
             }
         }
