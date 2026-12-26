@@ -3,6 +3,7 @@ package com.hongguotv.builtin;
 import android.util.Log;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
+import androidx.media3.common.util.UnstableApi;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.decoder.CryptoConfig;
 import androidx.media3.decoder.Decoder;
@@ -22,6 +23,7 @@ import java.util.concurrent.TimeUnit;
  * Uses standard blocking queues: input buffers are returned to the pool immediately
  * after copying, and decoded YUV frames are handed to ExoPlayer in display order.
  */
+@UnstableApi
 public final class BuiltinVideoDecoder implements Decoder<DecoderInputBuffer, VideoDecoderOutputBuffer, DecoderException> {
     private static final String TAG = "BuiltinVideoDecoder";
     private static final int INPUT_BUFFER_COUNT = 8;
